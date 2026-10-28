@@ -18,10 +18,10 @@ export function Section({
   className?: string;
 }) {
   return (
-    <section className={cn("rounded-xl border border-border bg-card p-4", className)}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <section className={cn("paper rounded-lg p-4", className)}>
+      <div className="rule-double flex flex-wrap items-start justify-between gap-3 pb-2.5">
         <div>
-          <h2 className="text-sm font-semibold">{title}</h2>
+          <h2 className="headline text-lg">{title}</h2>
           {description && <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>}
         </div>
         {actions}
@@ -69,6 +69,17 @@ export function EmptyState({ title, hint }: { title: string; hint?: string }) {
   );
 }
 
+/** Structured loading placeholder — keeps layout steady while data loads. */
+export function Shimmer({ rows = 3, className }: { rows?: number; className?: string }) {
+  return (
+    <div className={cn("space-y-3", className)} aria-hidden>
+      {Array.from({ length: rows }).map((_, i) => (
+        <div key={i} className="shimmer h-14 rounded-md" style={{ opacity: 1 - i * 0.18 }} />
+      ))}
+    </div>
+  );
+}
+
 export function Btn({
   children,
   onClick,
@@ -102,6 +113,134 @@ export function Btn({
     >
       {children}
     </button>
+  );
+}
+
+/* ===== Market-gazette primitives ===== */
+
+/** Horizontal scale showing where an item sits between cheapest and dearest. */
+export function SpreadBar({
+  low,
+  high,
+  value,
+  className,
+}: {
+  low: number;
+  high: number;
+  value: number;
+  className?: string;
+}) {
+  const span = Math.max(high - low, Number.EPSILON);
+  const pct = Math.min(100, Math.max(0, ((value - low) / span) * 100));
+  return (
+    <div className={cn("relative h-1.5 w-full rounded-full bg-muted", className)}>
+      <div
+        className="absolute inset-y-0 left-0 rounded-full bg-[color:var(--profit)]"
+        style={{ width: `${Math.max(pct, 4)}%` }}
+      />
+    </div>
+  );
+}
+
+export type TrustLevel = "confirmed" | "likely" | "single" | "sample" | "none";
+
+const TRUST_COPY: Record<TrustLevel, { label: string; cls: string }> = {
+  confirmed: { label: "Confirmed", cls: "bg-[color:var(--profit)]/15 text-[color:var(--profit)]" },
+  likely: { label: "Likely", cls: "bg-primary/10 text-primary" },
+  single: { label: "Single report", cls: "bg-[color:var(--warning)]/15 text-[color:var(--warning)]" },
+  sample: { label: "Sample — not real", cls: "bg-muted text-muted-foreground" },
+  none: { label: "No data yet", cls: "bg-muted text-muted-foreground" },
+};
+
+/** Visual tier for how much a price can be trusted right now. */
+export function TrustBadge({ level, className }: { level: TrustLevel; className?: string }) {
+  const t = TRUST_COPY[level];
+  return (
+    <span
+      className={cn("inline-flex items-center rounded-sm px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide", t.cls, className)}
+    >
+      {t.label}
+    </span>
+  );
+}
+
+/** Onyix tank meter — a fuel gauge, not a ratio. */
+export function FuelGauge({
+  fraction,
+  caption,
+  className,
+}: {
+  fraction: number;
+  caption?: string;
+  className?: string;
+}) {
+  const pct = Math.min(100, Math.max(0, fraction * 100));
+  const tone = pct > 40 ? "bg-primary" : pct > 15 ? "bg-[color:var(--warning)]" : "bg-[color:var(--loss)]";
+  return (
+    <div className={cn("select-none", className)}>
+      <div className="relative h-5 overflow-hidden rounded-sm border border-border bg-muted">
+        <div className={cn("absolute inset-y-0 left-0 transition-all", tone)} style={{ width: `${pct}%` }} />
+        <div
+          className="absolute inset-0 opacity-30"
+          style={{
+            backgroundImage:
+              "repeating-linear-gradient(90deg, transparent 0 7px, var(--color-card) 7px 9px)",
+          }}
+        />
+        <div className="absolute inset-0 flex items-center justify-center font-mono text-[10px] font-semibold text-foreground">
+          {pct.toFixed(0)}%
+        </div>
+      </div>
+      {caption && <div className="mt-1 text-[11px] text-muted-foreground">{caption}</div>}
+    </div>
+  );
+}
+
+/** One ruled ledger line: label left, monospace value right. */
+export function LedgerRow({
+  label,
+  sub,
+  value,
+  tone,
+  right,
+  onClick,
+  className,
+}: {
+  label: ReactNode;
+  sub?: ReactNode;
+  value?: ReactNode;
+  tone?: "profit" | "loss" | "warning" | "default";
+  right?: ReactNode;
+  onClick?: () => void;
+  className?: string;
+}) {
+  const toneCls =
+    tone === "profit"
+      ? "text-[color:var(--profit)]"
+      : tone === "loss"
+        ? "text-[color:var(--loss)]"
+        : tone === "warning"
+          ? "text-[color:var(--warning)]"
+          : "text-foreground";
+  const Comp = onClick ? "button" : "div";
+  return (
+    <Comp
+      onClick={onClick}
+      className={cn(
+        "hairline flex w-full flex-wrap items-center justify-between gap-2 px-1 py-2.5 text-left",
+        onClick && "cursor-pointer hover:bg-muted/60",
+        className,
+      )}
+    >
+      <div className="min-w-0">
+        <div className="text-sm font-medium leading-tight">{label}</div>
+        {sub && <div className="mt-0.5 text-xs text-muted-foreground">{sub}</div>}
+      </div>
+      <div className="flex items-center gap-2">
+        {value != null && <div className={cn("text-sm font-semibold tabular-nums", toneCls)}>{value}</div>}
+        {right}
+      </div>
+    </Comp>
   );
 }
 

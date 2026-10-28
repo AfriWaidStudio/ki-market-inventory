@@ -7,8 +7,8 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Sign in — KI Market Inventory" },
-      { name: "description", content: "Sign in to access your Konsmik Intelligence trading command center." },
+      { title: "Sign in — Sabi" },
+      { name: "description", content: "Sign in to Sabi: real local prices for food, gas, fuel, transport, data, medicine and work." },
     ],
   }),
   component: AuthPage,
@@ -23,12 +23,12 @@ function AuthPage() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    // If already signed in, redirect
+    // Already signed in? Go straight to the day's briefing.
     supabase.auth.getSession().then(({ data }) => {
-      if (data.session) navigate({ to: "/" });
+      if (data.session) navigate({ to: "/home" });
     });
     const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
-      if (session) navigate({ to: "/" });
+      if (session) navigate({ to: "/home" });
     });
     return () => sub.subscription.unsubscribe();
   }, [navigate]);
@@ -72,29 +72,28 @@ function AuthPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 bg-[radial-gradient(ellipse_at_top,_var(--color-accent)_0%,_var(--color-background)_60%)]">
+    <div className="min-h-screen flex items-center justify-center px-4 bg-background">
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
-          <div className="inline-flex items-center gap-2 text-primary font-mono text-sm tracking-widest uppercase">
-            <span className="h-2 w-2 rounded-full bg-primary animate-pulse" /> Waides KI
-          </div>
-          <h1 className="mt-3 text-3xl font-semibold tracking-tight">KI Market Inventory</h1>
+          <div className="kicker">Sabi</div>
+          <h1 className="mt-3 headline text-4xl text-foreground">Know before you spend.</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Personal P2P & arbitrage command center — tracking and intelligence only.
+            Real prices for food, gas, fuel, transport, data, medicine and work — reported by real
+            people in your market, checked against each other. We never guess a price.
           </p>
         </div>
 
-        <div className="rounded-xl border border-border bg-card p-6 shadow-2xl">
-          <div className="flex gap-1 rounded-lg bg-muted p-1 text-sm">
+        <div className="paper rounded-lg p-6">
+          <div className="flex gap-1 rounded-md bg-muted p-1 text-sm">
             <button
               onClick={() => setMode("signin")}
-              className={`flex-1 rounded-md py-2 transition ${mode === "signin" ? "bg-card text-foreground shadow" : "text-muted-foreground"}`}
+              className={`flex-1 rounded-sm py-2 transition ${mode === "signin" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"}`}
             >
               Sign in
             </button>
             <button
               onClick={() => setMode("signup")}
-              className={`flex-1 rounded-md py-2 transition ${mode === "signup" ? "bg-card text-foreground shadow" : "text-muted-foreground"}`}
+              className={`flex-1 rounded-sm py-2 transition ${mode === "signup" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"}`}
             >
               Create account
             </button>
@@ -108,7 +107,7 @@ function AuthPage() {
                   className="mt-1 w-full rounded-md border border-input bg-input px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring"
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  placeholder="Trader"
+                  placeholder="Your name"
                 />
               </div>
             )}
@@ -158,7 +157,7 @@ function AuthPage() {
         </div>
 
         <p className="mt-6 text-center text-xs text-muted-foreground">
-          Tracking-only tool. This app never executes trades or moves funds.{" "}
+          Every price comes from someone who saw it today.{" "}
           <Link to="/" className="underline">Back home</Link>
         </p>
       </div>
