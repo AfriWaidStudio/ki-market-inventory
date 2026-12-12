@@ -1,5 +1,11 @@
 # Roadmap — Sabi interface redesign (audit-approved, 2026-10-28)
 
+## Active request — Live Scanner (2026-12-12)
+- [ ] Wake Lovable Cloud and verify auth/database availability.
+- [ ] Add an authenticated scan that charges exactly 12 ONX, saves live P2P snapshots, and returns fee- and slippage-adjusted routes.
+- [ ] Build the Scanner screen and navigation; add a concrete cost-rule test.
+- [ ] Verify a saved live scan and desktop/mobile presentation.
+
 Design direction: "Marketplace Editorial & Civic Utility" — gazette/ledger look, Newsreader display serif + Plus Jakarta Sans body + JetBrains Mono numerals.
 
 ## Phase 1 — Brand & layout harmonization
